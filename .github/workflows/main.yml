@@ -19,15 +19,15 @@ jobs:
           gradle-version: 8.9
       - name: Unzip project
         run: unzip -q project.zip -d src
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: src
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/release.p12
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: appkey
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: sip-phone-apk
-          path: src/app/build/outputs/apk/debug/*.apk
+          path: src/app/build/outputs/apk/release/*.apk
