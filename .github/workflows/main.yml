@@ -1,5 +1,8 @@
 name: Build APK
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -26,8 +29,12 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: appkey
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleRelease --no-daemon -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }} -PghRepo=Mahmudulhasan25/Personal-voip
       - uses: actions/upload-artifact@v4
         with:
           name: sip-phone-apk
           path: src/app/build/outputs/apk/release/*.apk
+      - name: Publish release for auto update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" src/app/build/outputs/apk/release/*.apk --title "MyVoip 1.0.${{ github.run_number }}" --notes "Automatic update release" --repo Mahmudulhasan25/Personal-voip
